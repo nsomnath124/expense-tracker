@@ -1,0 +1,6 @@
+somnath/
+__pycache__/
+*.pyc
+.DS_Store
+expenses.json
+*.csv

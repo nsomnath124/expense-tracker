@@ -26,6 +26,32 @@ class TestExpenseTracker(unittest.TestCase):
         self.assertEqual(len(loaded), 1)
         self.assertEqual(loaded[0]["note"], "Lunch")
 
+    def test_edit_expense(self):
+        tracker.add_expense(10.00, "food", "Coffee", filepath=self.data_file)
+        updated = tracker.edit_expense(1, amount=14.75, note="Coffee & muffin", filepath=self.data_file)
+        self.assertIsNotNone(updated)
+        self.assertEqual(updated["amount"], 14.75)
+        self.assertEqual(updated["category"], "food")
+        self.assertEqual(updated["note"], "Coffee & muffin")
+
+        missing = tracker.edit_expense(99, amount=5.00, filepath=self.data_file)
+        self.assertIsNone(missing)
+
+    def test_delete_expense(self):
+        tracker.add_expense(8.00, "transport", "Subway", filepath=self.data_file)
+        tracker.add_expense(12.00, "food", "Salad", filepath=self.data_file)
+
+        self.assertTrue(tracker.delete_expense(1, filepath=self.data_file))
+        self.assertFalse(tracker.delete_expense(1, filepath=self.data_file))
+
+        remaining = tracker.load_expenses(self.data_file)
+        self.assertEqual(len(remaining), 1)
+        self.assertEqual(remaining[0]["id"], 2)
+
+        # Next ID should be 3, not a duplicate of 2
+        third = tracker.add_expense(5.00, "other", "Pen", filepath=self.data_file)
+        self.assertEqual(third["id"], 3)
+
     def test_get_summary(self):
         tracker.add_expense(10.00, "food", "Coffee & snack", filepath=self.data_file)
         tracker.add_expense(15.25, "Food", "Dinner", filepath=self.data_file)
